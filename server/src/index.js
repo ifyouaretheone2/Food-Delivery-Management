@@ -31,7 +31,7 @@ app.post("/api/menu", async (req, res) => {
       stock,
       categoryId: categoryId || null,
       status: status || "active",
-      lowStockThreshold: lowStockThreshold || 10
+      lowStockThreshold: lowStockThreshold !== undefined ? lowStockThreshold : 10
     };
     data.menu.push(item);
     return item;
@@ -187,10 +187,10 @@ app.post("/api/coupons", async (req, res) => {
       id: makeId("cp"),
       name,
       type,
-      discountAmount: discountAmount || null,
-      discountPercent: discountPercent || null,
-      minAmount: minAmount || 0,
-      maxDiscount: maxDiscount || null,
+      discountAmount: discountAmount !== undefined ? discountAmount : null,
+      discountPercent: discountPercent !== undefined ? discountPercent : null,
+      minAmount: minAmount !== undefined ? minAmount : 0,
+      maxDiscount: maxDiscount !== undefined ? maxDiscount : null,
       status: status || "active",
       expireAt: expireAt || null
     };
@@ -268,6 +268,12 @@ app.post("/api/orders", async (req, res) => {
   if (!customerName || !Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ message: "customerName 和 items 必填" });
   }
+  if (deliveryFee !== undefined && (typeof deliveryFee !== "number" || deliveryFee < 0)) {
+    return res.status(400).json({ message: "配送费必须是非负数字" });
+  }
+  if (packingFee !== undefined && (typeof packingFee !== "number" || packingFee < 0)) {
+    return res.status(400).json({ message: "打包费必须是非负数字" });
+  }
 
   try {
     const order = await withDataLock(async (data) => {
@@ -299,8 +305,8 @@ app.post("/api/orders", async (req, res) => {
         });
       }
 
-      const deliveryFeeValue = deliveryFee || 0;
-      const packingFeeValue = packingFee || 0;
+      const deliveryFeeValue = deliveryFee !== undefined ? deliveryFee : 0;
+      const packingFeeValue = packingFee !== undefined ? packingFee : 0;
       const coupon = couponId ? couponMap.get(couponId) : null;
       const discount = calculateDiscount(subtotal, coupon);
 
@@ -352,16 +358,34 @@ app.patch("/api/orders/:id/status", async (req, res) => {
   res.json(updated);
 });
 
+function getISOWeekYear(d) {
+  const target = new Date(d.valueOf());
+  target.setHours(0, 0, 0, 0);
+  target.setDate(target.getDate() - ((target.getDay() + 6) % 7) + 3);
+  return target.getFullYear();
+}
+
+function getISOWeek(d) {
+  const target = new Date(d.valueOf());
+  target.setHours(0, 0, 0, 0);
+  const dayNum = (target.getDay() + 6) % 7;
+  target.setDate(target.getDate() - dayNum + 3);
+  const firstThursday = target.valueOf();
+  target.setMonth(0, 1);
+  if (target.getDay() !== 4) {
+    target.setMonth(0, 1 + ((4 - target.getDay()) + 7) % 7);
+  }
+  return 1 + Math.ceil((firstThursday - target) / 604800000);
+}
+
 function getDateKey(date, period) {
   const d = new Date(date);
   if (period === "day") {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   } else if (period === "week") {
-    const weekStart = new Date(d);
-    const day = d.getDay();
-    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    weekStart.setDate(diff);
-    return `${weekStart.getFullYear()}-W${Math.ceil((weekStart.getDate() + 6 - weekStart.getDay()) / 7)}`;
+    const year = getISOWeekYear(d);
+    const week = getISOWeek(d);
+    return `${year}-W${String(week).padStart(2, "0")}`;
   } else if (period === "month") {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   }

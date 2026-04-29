@@ -193,7 +193,7 @@ async function addCoupon() {
       data.discountAmount = Number(newCoupon.discountAmount);
     } else {
       data.discountPercent = Number(newCoupon.discountPercent);
-      if (newCoupon.maxDiscount) {
+      if (newCoupon.maxDiscount !== null && newCoupon.maxDiscount !== undefined) {
         data.maxDiscount = Number(newCoupon.maxDiscount);
       }
     }
