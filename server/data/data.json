@@ -4,19 +4,61 @@
       "id": "m1",
       "name": "宫保鸡丁盖饭",
       "price": 22,
-      "stock": 30
+      "stock": 30,
+      "categoryId": "c1",
+      "status": "active",
+      "lowStockThreshold": 10
     },
     {
       "id": "m2",
       "name": "番茄牛腩面",
       "price": 26,
-      "stock": 20
+      "stock": 20,
+      "categoryId": "c1",
+      "status": "active",
+      "lowStockThreshold": 10
     },
     {
       "id": "m3",
       "name": "酸梅汤",
       "price": 6,
-      "stock": 60
+      "stock": 60,
+      "categoryId": "c2",
+      "status": "active",
+      "lowStockThreshold": 20
+    }
+  ],
+  "categories": [
+    {
+      "id": "c1",
+      "name": "主食",
+      "sort": 1
+    },
+    {
+      "id": "c2",
+      "name": "饮品",
+      "sort": 2
+    }
+  ],
+  "coupons": [
+    {
+      "id": "cp1",
+      "name": "满30减5",
+      "type": "discount",
+      "discountAmount": 5,
+      "minAmount": 30,
+      "status": "active",
+      "expireAt": null
+    },
+    {
+      "id": "cp2",
+      "name": "9折优惠券",
+      "type": "percent",
+      "discountPercent": 0.9,
+      "minAmount": 50,
+      "maxDiscount": 10,
+      "status": "active",
+      "expireAt": null
     }
   ],
   "orders": []
